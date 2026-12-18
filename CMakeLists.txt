@@ -613,15 +613,21 @@ set_target_properties(${LIBMINC_LIBRARY}
 # the same directory, so $ORIGIN is that directory, and an install that is
 # later moved still resolves. The absolute form silently kept pointing at the
 # configure-time prefix, which is a dangling path once the tree is relocated.
-if(APPLE)
-  set(LIBMINC_INSTALL_RPATH "@loader_path")
-else()
-  set(LIBMINC_INSTALL_RPATH "$ORIGIN")
+#
+# Only apply this default when CMAKE_INSTALL_RPATH is not defined, so parent
+# projects (such as ITK, superbuilds, and Python wheels) and packagers keep
+# the value they set, including an explicit empty string.
+if(NOT DEFINED CMAKE_INSTALL_RPATH)
+  if(APPLE)
+    set(LIBMINC_INSTALL_RPATH "@loader_path")
+  else()
+    set(LIBMINC_INSTALL_RPATH "$ORIGIN")
+  endif()
+  set_target_properties(${LIBMINC_LIBRARY}
+   PROPERTIES
+    INSTALL_RPATH "${LIBMINC_INSTALL_RPATH}"
+  )
 endif()
-set_target_properties(${LIBMINC_LIBRARY}
- PROPERTIES
-  INSTALL_RPATH "${LIBMINC_INSTALL_RPATH}"
-)
 
 if(LIBMINC_MINC1_SUPPORT)
   set(LIBMINC_LIBRARIES        ${LIBMINC_LIBRARIES} ${NETCDF_LIBRARY} )
